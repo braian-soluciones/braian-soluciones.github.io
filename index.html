@@ -156,6 +156,16 @@ a{color:inherit}
 .note{font-size:13.5px;color:#9dd9bd;margin:14px 0 18px}
 .sum .btn{width:100%;justify-content:center}
 .custom{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:#0f2a20;color:#cfeedd;font-size:14.5px}
+.pay{margin-top:28px;padding:24px;border-radius:16px;border:1px solid var(--line);background:var(--bg)}
+.pay h3{font-size:21px;margin-bottom:6px}
+.pay>p{color:var(--mut);margin:0 0 18px;max-width:46em}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.pm{padding:18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.pm b{font:700 18px "Space Grotesk",sans-serif}.pm span{color:var(--mut);font-size:14.5px}
+.pm .k{font:700 22px "Space Grotesk",sans-serif;color:var(--em);letter-spacing:.5px}
+.pm .btn{justify-content:center;margin-top:auto}
+.btn.o{border:1px solid var(--em);color:var(--em);background:transparent;cursor:pointer;font:inherit;font-weight:600}
+.ant{font:700 20px "Space Grotesk",sans-serif;color:var(--em)}
 @media(max-width:860px){.cgrid2{grid-template-columns:1fr}.sum{position:static}}
 </style>
 <section class="band cot" id="cotizar"><div class="wrap">
@@ -176,6 +186,14 @@ a{color:inherit}
       <a class="btn p" id="waBtn" href="https://wa.me/573219755091">Pedir cotización por WhatsApp</a>
       <p class="note" style="margin:10px 0 0">O escríbenos al +57 321 975 5091.</p>
     </aside>
+  </div>
+  <div class="pay" id="pagar">
+    <h3>Pagar anticipo</h3>
+    <p>Solo después de la visita y de aprobar tu cotización. El anticipo es el 50% de la implementación; con tu selección actual sería <span class="ant" id="tAnt">$0</span>. Envía el comprobante por WhatsApp y lo confirmamos antes de iniciar.</p>
+    <div class="pgrid">
+      <div class="pm"><b>Bre-B (sin costo, al instante)</b><span>Desde cualquier banco o Nequi, transfiere a la llave:</span><span class="k">3219755091</span><span>Verifica que aparezca el nombre Braian Fernando Amado antes de enviar.</span><button class="btn o" type="button" id="copyLlave">Copiar llave</button></div>
+      <div class="pm"><b>Tarjeta, PSE o Nequi (Wompi)</b><span>Pago seguro en la plataforma de Wompi (Grupo Cibest). Escribe el valor acordado en tu cotización.</span><a class="btn p" href="https://checkout.wompi.co/l/VPOS_ho5WMy" target="_blank" rel="noopener noreferrer">Pagar con Wompi</a></div>
+    </div>
   </div>
 </div></section>
 
@@ -271,9 +289,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     document.getElementById('customNote').style.display = sel.some(i => i.custom) ? 'block' : 'none';
     const lista = sel.map(i => '- ' + i.t).join('\n') || '- (sin seleccionar)';
     const msg = `Hola, quiero una cotización con Braian Amado Soluciones.\nMe interesa:\n${lista}\nEstimado de la página: implementación ${m ? peso(mF) : 'por cotizar'}, mensualidad ${x ? peso(xF) : 'por cotizar'}.`;
+    document.getElementById('tAnt').textContent = m ? peso(mF / 2) : 'por cotizar';
     document.getElementById('waBtn').href = 'https://wa.me/573219755091?text=' + encodeURIComponent(msg);
   };
   box.addEventListener('change', draw);
+  const cl = document.getElementById('copyLlave');
+  cl.addEventListener('click', () => { navigator.clipboard?.writeText('3219755091').then(() => { cl.textContent = 'Llave copiada'; setTimeout(() => cl.textContent = 'Copiar llave', 2000); }).catch(() => {}); });
   draw();
 }
 </script>
