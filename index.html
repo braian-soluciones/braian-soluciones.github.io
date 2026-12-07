@@ -170,7 +170,7 @@ a{color:inherit}
 </style>
 <section class="band cot" id="cotizar"><div class="wrap">
   <h2 class="h2">Cotiza tu solución a medida</h2>
-  <p class="lead">Cada negocio es distinto. Elige el plan que se parece a tu negocio y te mostramos un estimado al instante. El precio final se confirma después de una visita sin costo.</p>
+  <p class="lead">Cada negocio es distinto. Marca lo que necesitas y te mostramos un estimado al instante. El precio final se confirma después de una visita sin costo.</p>
   <div class="cupos">
     <div><b id="cupoTxt">10 de 10 cupos disponibles</b><p>Precio de fundador para los primeros 10 negocios: 20% de descuento en la implementación y 10% en la mensualidad durante 6 meses. El cupo queda apartado al pagar el 50% de la implementación.</p></div>
     <div class="meter"><div class="track"><div class="fill" id="cupoBar" style="width:100%"></div></div><small id="cupoSub">Cupos disponibles</small></div>
@@ -269,21 +269,24 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   document.getElementById('cupoSub').textContent = TOMADOS === 1 ? '1 negocio ya apartó su cupo' : TOMADOS > 1 ? `${TOMADOS} negocios ya apartaron su cupo` : 'Cupos disponibles';
 
   const items = [
-    {id:'meta', type:'radio', t:'Plan Básico: agente gratuito de Meta', d:'Para negocios que solo necesitan contestar preguntas. Dejo funcionando el asistente de Meta en tu WhatsApp Business con tus servicios, precios y horarios. Sin mensualidad.', m:300000, x:0},
-    {id:'citas', type:'radio', t:'Plan Citas', d:'Para consultorios, clínicas, peluquerías y spas. Asistente con IA + agenda que evita cruces + recordatorios automáticos + cobro de anticipos + reporte mensual.', m:1800000, x:160000, on:true},
-    {id:'ventas', type:'radio', t:'Plan Ventas', d:'Para tiendas, ferreterías y restaurantes. Asistente con IA + catálogo y cotizaciones + conexión con tu inventario (Excel o Google Sheets) + cobros por link o QR + reporte mensual.', m:2250000, x:200000},
-    {id:'completo', type:'radio', t:'Plan Completo', d:'Todo lo anterior: citas, recordatorios, catálogo, inventario, cobros y reporte mensual.', m:2650000, x:220000},
-    {id:'medida', type:'checkbox', t:'Extra: software a medida', d:'Aplicación o plataforma diseñada para tu negocio.', m:0, x:0, custom:true}
+    {id:'meta', t:'Configuro el agente gratuito de Meta', d:'Dejo funcionando el asistente de Meta en tu WhatsApp Business con tus servicios, precios y horarios. Sin mensualidad.', m:300000, x:0},
+    {id:'ia', t:'Asistente con inteligencia artificial', d:'Atiende a tus clientes las 24 horas con la información de tu negocio.', m:900000, x:120000, on:true},
+    {id:'agenda', t:'Agenda de citas y recordatorios', d:'Los clientes reservan solos y reciben recordatorios automáticos.', m:400000, x:20000},
+    {id:'pagos', t:'Cobros por link o QR', d:'Nequi, PSE o tarjeta integrados al proceso de venta.', m:300000, x:20000},
+    {id:'cotiz', t:'Catálogo y cotizaciones automáticas', d:'Precios y productos consultables al instante.', m:350000, x:20000},
+    {id:'integ', t:'Conexión con tus sistemas', d:'Integración con Excel, Google Sheets, inventario u otras herramientas.', m:500000, x:40000},
+    {id:'reporte', t:'Reporte mensual de resultados', d:'Cuántos clientes se atendieron, citas, ventas y tiempos. Mensualidad incluida.', m:200000, x:0},
+    {id:'medida', t:'Software a medida', d:'Aplicación o plataforma diseñada para tu negocio.', m:0, x:0, custom:true}
   ];
   const peso = n => '$' + Math.round(n).toLocaleString('es-CO');
   const box = document.getElementById('opts');
-  box.innerHTML = items.map(i => `<label class="opt"><input type="${i.type}" ${i.type === 'radio' ? 'name="plan"' : ''} id="o-${i.id}" ${i.on ? 'checked' : ''}><div><b>${i.t}</b><span>${i.d}</span><em>${i.custom ? 'Se cotiza' : peso(i.m) + (i.x ? ' + ' + peso(i.x) + ' al mes' : ' · sin mensualidad')}</em></div></label>`).join('');
+  box.innerHTML = items.map(i => `<label class="opt"><input type="checkbox" id="o-${i.id}" ${i.on ? 'checked' : ''}><div><b>${i.t}</b><span>${i.d}</span><em>${i.custom ? 'Se cotiza' : 'desde ' + peso(i.m) + (i.x ? ' + ' + peso(i.x) + ' al mes' : '')}</em></div></label>`).join('');
   const draw = () => {
     const sel = items.filter(i => document.getElementById('o-' + i.id).checked);
     const m = sel.reduce((a, i) => a + i.m, 0), x = sel.reduce((a, i) => a + i.x, 0);
     const mF = fund ? m * 0.8 : m, xF = fund ? x * 0.9 : x;
     document.getElementById('tMont').innerHTML = m ? (fund ? `${peso(mF)}<s>${peso(m)}</s>` : peso(m)) : (sel.length ? 'Se cotiza' : '$0');
-    document.getElementById('tMes').innerHTML = x ? (fund ? `${peso(xF)}<s>${peso(x)} desde el mes 7</s>` : peso(x)) : (sel.some(i => i.x) || !sel.some(i => i.custom) ? 'Sin mensualidad' : 'Se cotiza');
+    document.getElementById('tMes').innerHTML = x ? (fund ? `${peso(xF)}<s>${peso(x)} desde el mes 7</s>` : peso(x)) : (!sel.length ? '$0' : sel.some(i => i.x) || !sel.some(i => i.custom) ? 'Sin mensualidad' : 'Se cotiza');
     document.getElementById('customNote').style.display = sel.some(i => i.custom) ? 'block' : 'none';
     const lista = sel.map(i => '- ' + i.t).join('\n') || '- (sin seleccionar)';
     const msg = `Hola, quiero una cotización con Braian Amado Soluciones.\nMe interesa:\n${lista}\nEstimado de la página: implementación ${m ? peso(mF) : 'por cotizar'}, mensualidad ${x ? peso(xF) : 'por cotizar'}.`;
