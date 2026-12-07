@@ -146,6 +146,9 @@ a{color:inherit}
 .opt b{display:block;font-weight:600}
 .opt span{color:var(--mut);font-size:15px}
 .opt em{display:block;font-style:normal;margin-top:6px;color:var(--ink);font-weight:600;font-size:15px}
+.subs{display:grid;gap:8px;margin:-2px 0 6px 22px;padding-left:14px;border-left:2px solid var(--em)}
+.subs[hidden]{display:none}
+.subs p{margin:2px 0;font-size:14px;font-weight:600;color:var(--mut)}
 .opt input:focus-visible{outline:3px solid var(--em);outline-offset:2px}
 .sum{position:sticky;top:84px;padding:24px;border-radius:16px;background:#06130f;color:#e8f5ee;border:1px solid #1f4a38}
 .sum h3{font-size:20px;margin-bottom:14px}
@@ -270,19 +273,25 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
   const items = [
     {id:'meta', t:'Configuro el agente gratuito de Meta', d:'Dejo funcionando el asistente de Meta en tu WhatsApp Business con tus servicios, precios y horarios. Sin mensualidad.', m:300000, x:0},
-    {id:'ia', t:'Asistente con inteligencia artificial', d:'Atiende a tus clientes las 24 horas con la información de tu negocio.', m:900000, x:120000, on:true},
-    {id:'agenda', t:'Agenda de citas y recordatorios', d:'Los clientes reservan solos y reciben recordatorios automáticos.', m:400000, x:20000},
-    {id:'pagos', t:'Cobros por link o QR', d:'Nequi, PSE o tarjeta integrados al proceso de venta.', m:300000, x:20000},
-    {id:'cotiz', t:'Catálogo y cotizaciones automáticas', d:'Precios y productos consultables al instante.', m:350000, x:20000},
-    {id:'integ', t:'Conexión con tus sistemas', d:'Integración con Excel, Google Sheets, inventario u otras herramientas.', m:500000, x:40000},
-    {id:'reporte', t:'Reporte mensual de resultados', d:'Cuántos clientes se atendieron, citas, ventas y tiempos. Mensualidad incluida.', m:200000, x:0},
+    {id:'ia', t:'Asistente con inteligencia artificial', d:'Atiende a tus clientes las 24 horas con la información de tu negocio.', m:750000, x:120000, on:true},
+    {id:'agenda', parent:'ia', t:'Agenda de citas y recordatorios', d:'Los clientes reservan solos y reciben recordatorios automáticos.', m:400000, x:20000},
+    {id:'pagos', parent:'ia', t:'Cobros por link o QR', d:'Nequi, PSE o tarjeta integrados al proceso de venta.', m:300000, x:20000},
+    {id:'cotiz', parent:'ia', t:'Catálogo y cotizaciones automáticas', d:'Precios y productos consultables al instante.', m:350000, x:20000},
+    {id:'integ', parent:'ia', t:'Conexión con tus sistemas', d:'Integración con Excel, Google Sheets, inventario u otras herramientas.', m:500000, x:40000},
+    {id:'reporte', parent:'ia', t:'Reporte mensual de resultados', d:'Cuántos clientes se atendieron, citas, ventas y tiempos. Mensualidad incluida.', m:200000, x:0},
     {id:'medida', t:'Software a medida', d:'Aplicación o plataforma diseñada para tu negocio.', m:0, x:0, custom:true}
   ];
   const peso = n => '$' + Math.round(n).toLocaleString('es-CO');
   const box = document.getElementById('opts');
-  box.innerHTML = items.map(i => `<label class="opt"><input type="checkbox" id="o-${i.id}" ${i.on ? 'checked' : ''}><div><b>${i.t}</b><span>${i.d}</span><em>${i.custom ? 'Se cotiza' : 'desde ' + peso(i.m) + (i.x ? ' + ' + peso(i.x) + ' al mes' : '')}</em></div></label>`).join('');
+  const card = i => `<label class="opt"><input type="checkbox" id="o-${i.id}" ${i.on ? 'checked' : ''}><div><b>${i.t}</b><span>${i.d}</span><em>${i.custom ? 'Se cotiza' : (i.parent ? '+ ' : 'desde ') + peso(i.m) + (i.x ? ' + ' + peso(i.x) + ' al mes' : '')}</em></div></label>`;
+  box.innerHTML = items.filter(i => !i.parent).map(i => {
+    const hijos = items.filter(h => h.parent === i.id);
+    return card(i) + (hijos.length ? `<div class="subs" id="subs-${i.id}"><p>Agrega a tu asistente:</p>${hijos.map(card).join('')}</div>` : '');
+  }).join('');
+  const activo = i => document.getElementById('o-' + i.id).checked && (!i.parent || document.getElementById('o-' + i.parent).checked);
   const draw = () => {
-    const sel = items.filter(i => document.getElementById('o-' + i.id).checked);
+    items.filter(i => !i.parent).forEach(i => { const sb = document.getElementById('subs-' + i.id); if (sb) sb.hidden = !document.getElementById('o-' + i.id).checked; });
+    const sel = items.filter(activo);
     const m = sel.reduce((a, i) => a + i.m, 0), x = sel.reduce((a, i) => a + i.x, 0);
     const mF = fund ? m * 0.8 : m, xF = fund ? x * 0.9 : x;
     document.getElementById('tMont').innerHTML = m ? (fund ? `${peso(mF)}<s>${peso(m)}</s>` : peso(m)) : (sel.length ? 'Se cotiza' : '$0');
