@@ -272,7 +272,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   document.getElementById('cupoSub').textContent = TOMADOS === 1 ? '1 negocio ya apartó su cupo' : TOMADOS > 1 ? `${TOMADOS} negocios ya apartaron su cupo` : 'Cupos disponibles';
 
   const items = [
-    {id:'meta', t:'Configuro el agente gratuito de Meta', d:'Dejo funcionando el asistente de Meta en tu WhatsApp Business con tus servicios, precios y horarios. Sin mensualidad.', m:300000, x:0},
+    {id:'meta', t:'Configuro el agente gratuito de Meta', d:'Dejo funcionando el asistente de Meta en tu WhatsApp Business con tus servicios, precios y horarios. Sin mensualidad. No aplica descuento de fundador.', m:300000, x:0, nodesc:true},
     {id:'ia', t:'Asistente con inteligencia artificial', d:'Atiende a tus clientes las 24 horas con la información de tu negocio.', m:750000, x:120000, on:true},
     {id:'agenda', parent:'ia', t:'Agenda de citas y recordatorios', d:'Los clientes reservan solos y reciben recordatorios automáticos.', m:400000, x:20000},
     {id:'pagos', parent:'ia', t:'Cobros por link o QR', d:'Nequi, PSE o tarjeta integrados al proceso de venta.', m:300000, x:20000},
@@ -283,7 +283,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   ];
   const peso = n => '$' + Math.round(n).toLocaleString('es-CO');
   const box = document.getElementById('opts');
-  const card = i => `<label class="opt"><input type="checkbox" id="o-${i.id}" ${i.on ? 'checked' : ''}><div><b>${i.t}</b><span>${i.d}</span><em>${i.custom ? 'Se cotiza' : (i.parent ? '+ ' : 'desde ') + peso(i.m) + (i.x ? ' + ' + peso(i.x) + ' al mes' : '')}</em></div></label>`;
+  const card = i => `<label class="opt"><input type="checkbox" id="o-${i.id}" ${i.on ? 'checked' : ''}><div><b>${i.t}</b><span>${i.d}</span><em>${i.custom ? 'Se cotiza' : (i.parent ? '+ ' : i.nodesc ? '' : 'desde ') + peso(i.m) + (i.x ? ' + ' + peso(i.x) + ' al mes' : '')}</em></div></label>`;
   box.innerHTML = items.filter(i => !i.parent).map(i => {
     const hijos = items.filter(h => h.parent === i.id);
     return card(i) + (hijos.length ? `<div class="subs" id="subs-${i.id}"><p>Agrega a tu asistente:</p>${hijos.map(card).join('')}</div>` : '');
@@ -293,8 +293,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     items.filter(i => !i.parent).forEach(i => { const sb = document.getElementById('subs-' + i.id); if (sb) sb.hidden = !document.getElementById('o-' + i.id).checked; });
     const sel = items.filter(activo);
     const m = sel.reduce((a, i) => a + i.m, 0), x = sel.reduce((a, i) => a + i.x, 0);
-    const mF = fund ? m * 0.8 : m, xF = fund ? x * 0.9 : x;
-    document.getElementById('tMont').innerHTML = m ? (fund ? `${peso(mF)}<s>${peso(m)}</s>` : peso(m)) : (sel.length ? 'Se cotiza' : '$0');
+    const mSin = sel.filter(i => i.nodesc).reduce((a, i) => a + i.m, 0);
+    const mF = fund ? (m - mSin) * 0.8 + mSin : m, xF = fund ? x * 0.9 : x;
+    document.getElementById('tMont').innerHTML = m ? (mF !== m ? `${peso(mF)}<s>${peso(m)}</s>` : peso(m)) : (sel.length ? 'Se cotiza' : '$0');
     document.getElementById('tMes').innerHTML = x ? (fund ? `${peso(xF)}<s>${peso(x)} desde el mes 7</s>` : peso(x)) : (!sel.length ? '$0' : sel.some(i => i.x) || !sel.some(i => i.custom) ? 'Sin mensualidad' : 'Se cotiza');
     document.getElementById('customNote').style.display = sel.some(i => i.custom) ? 'block' : 'none';
     const lista = sel.map(i => '- ' + i.t).join('\n') || '- (sin seleccionar)';
