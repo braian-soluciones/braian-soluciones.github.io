@@ -36,10 +36,22 @@ a{color:inherit}
 .top nav a{text-decoration:none;padding:10px 0;color:#b9d3c6;font-weight:500}
 .top nav a:hover,.top nav a:focus-visible{color:#fff}
 .top nav .cta{background:var(--em);color:#fff;padding:10px 18px;border-radius:8px}
+.menu-btn{display:none;background:none;border:1px solid #2c5543;color:#e8f5ee;border-radius:8px;width:44px;height:40px;font-size:22px;line-height:1;cursor:pointer}
+@media(max-width:760px){
+  .top .wrap{flex-wrap:nowrap;padding:8px 16px}
+  .brand{font-size:15px;gap:8px}
+  .logo{width:28px;height:28px}
+  .menu-btn{display:block;flex:none}
+  .top nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:#06130f;border-bottom:1px solid #1b3a2d;padding:6px 16px 14px}
+  .top.abierto nav{display:flex}
+  .top nav a{padding:12px 4px;border-bottom:1px solid #12291f}
+  .top nav .cta{margin-top:10px;text-align:center;border-bottom:0}
+}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#00b377"/><path d="M10 9h8.5a5 5 0 0 1 1.6 9.7A5.2 5.2 0 0 1 18.8 26H10z" fill="#06130f"/><circle cx="25" cy="9" r="3" fill="#7dffc4"/></svg>Braian Amado Soluciones</a>
-  <nav><a href="#servicios">Servicios</a><a href="#cotizar">Cotizar</a><a href="#proceso">Cómo trabajamos</a><a href="#confianza">Por qué nosotros</a><a class="cta" href="#contacto">Contacto</a></nav>
+  <button class="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal" onclick="const h=this.closest('.top');const ab=h.classList.toggle('abierto');this.setAttribute('aria-expanded',ab);this.textContent=ab?'✕':'☰'">☰</button>
+  <nav id="menu-principal" onclick="if(event.target.tagName==='A'){const h=this.closest('.top');h.classList.remove('abierto');const b=h.querySelector('.menu-btn');b.textContent='☰';b.setAttribute('aria-expanded','false')}"><a href="#servicios">Servicios</a><a href="#cotizar">Cotizar</a><a href="#proceso">Cómo trabajamos</a><a href="#confianza">Por qué nosotros</a><a class="cta" href="#contacto">Contacto</a></nav>
 </div></header>
 
 <style>
